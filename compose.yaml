@@ -1,0 +1,23 @@
+# Minimal dev stack: MySQL only, so we work against real MySQL from week 1.
+# The full stack (PHP-FPM, Nginx, Redis, queue worker, scheduler) is built in week 6.
+services:
+    mysql:
+        image: mysql:8.4
+        ports:
+            - '${FORWARD_DB_PORT:-3306}:3306'
+        environment:
+            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD:-secret}'
+            MYSQL_DATABASE: '${DB_DATABASE:-order_api}'
+            MYSQL_USER: '${DB_USERNAME:-order_api}'
+            MYSQL_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - mysql-data:/var/lib/mysql
+            - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-p${DB_PASSWORD:-secret}']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+volumes:
+    mysql-data:
